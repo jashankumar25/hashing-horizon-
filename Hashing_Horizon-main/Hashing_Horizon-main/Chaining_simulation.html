@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🔗 Chaining Simulation | Hashing Horizon</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --overlay: rgba(0, 0, 0, 0.45);
+      --text-color: #ffffff;
+      --accent: #00e0ff;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --subtext: #bdefff;
+      --button-bg: #00e0ff;
+      --button-text: #003040;
+      --shadow: rgba(0, 255, 255, 0.25);
+    }
+
+    body.light-mode {
+      --bg-gradient: linear-gradient(135deg, #f8fcff, #e3f2fd);
+      --overlay: rgba(255, 255, 255, 0.15);
+      --text-color: #002b36;
+      --accent: #0077b6;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --subtext: #004d40;
+      --button-bg: #0077b6;
+      --button-text: #ffffff;
+      --shadow: rgba(0, 119, 182, 0.25);
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      padding: 40px 20px;
+      transition: all 0.6s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    .mode-toggle {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--shadow);
+      transition: all 0.4s ease;
+      z-index: 100;
+    }
+
+    .mode-toggle.hide {
+      transform: translateY(-80px);
+      opacity: 0
+    }
+
+    .mode-toggle:hover {
+      transform: scale(1.08);
+      background: var(--accent)
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--accent);
+      text-shadow: 0 0 25px var(--accent);
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--subtext);
+      margin: 0 0 12px;
+      text-align: center
+    }
+
+    input#keysInput {
+      padding: 12px 16px;
+      border-radius: 25px;
+      border: 0;
+      width: 260px;
+      background: var(--card-bg);
+      color: var(--text-color);
+      box-shadow: 0 0 10px var(--shadow);
+      outline: none;
+      font-size: 1rem;
+      text-align: left;
+    }
+
+    .btn {
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 28px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--shadow);
+      margin-left: 10px;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      transform: scale(1.06)
+    }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    .table {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .cell {
+      width: 140px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 2px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      color: var(--subtext);
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      transition: all .25s;
+      text-align: center;
+    }
+
+    .cell b {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 8px
+    }
+
+    .cell .chain {
+      font-weight: 600;
+      color: var(--subtext);
+      font-size: .98rem
+    }
+
+    .cell.active {
+      background: var(--accent);
+      color: var(--button-text);
+      transform: scale(1.06);
+      box-shadow: 0 12px 30px rgba(0, 224, 255, 0.15)
+    }
+
+    #steps {
+      width: 86%;
+      max-width: 980px;
+      margin: 18px auto;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      color: var(--subtext);
+      box-shadow: 0 6px 20px var(--shadow);
+      backdrop-filter: blur(10px);
+      font-size: 1rem;
+      text-align: left;
+    }
+
+    #steps pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      color: var(--subtext);
+      margin: 0
+    }
+
+    table.log {
+      width: 92%;
+      max-width: 1100px;
+      margin: 22px auto;
+      border-collapse: collapse;
+      background: transparent;
+    }
+
+    table.log th,
+    table.log td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+    }
+
+    table.log thead th {
+      background: rgba(0, 224, 255, 0.09);
+      color: var(--accent);
+      position: sticky;
+      top: 0;
+    }
+
+    table.log tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02)
+    }
+
+    footer {
+      text-align: center;
+      color: var(--subtext);
+      margin-top: 22px
+    }
+
+    @media (max-width:720px) {
+      .cell {
+        width: 44%
+      }
+
+      ;
+
+      input#keysInput {
+        width: 100%
+      }
+    }
+
+    @media (max-width:420px) {
+      .cell {
+        width: 100%
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <button class="mode-toggle" id="themeToggle" onclick="toggleMode()">🌙 Dark Mode</button>
+
+  <h1>🔗 Chaining Simulation</h1>
+  <p>Enter keys separated by <strong>spaces</strong> then click <strong>Start Simulation</strong>.</p>
+
+  <div style="text-align:center;margin-bottom:12px">
+    <input id="keysInput" placeholder="Enter keys (space/newline separated)" />
+    <button class="btn" id="startBtn">Start Simulation</button>
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+
+  <div class="table" id="hashTable"></div>
+
+  <div id="steps">
+    <strong>Steps will appear here.</strong>
+    <div style="margin-top:8px;color:var(--subtext)">The simulator will show step-by-step explanation of how each key is
+      processed and stored (hash computed, chain inspected, node linked).</div>
+  </div>
+
+  <div style="text-align:center;margin-top:8px">
+    <button class="btn" id="nextBtn" disabled>Next Step ➜</button>
+    <a href="chaining.html" class="btn" style="text-decoration:none;color:inherit;margin-left:10px">⬅ Back</a>
+  </div>
+
+  <table class="log">
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th>Key</th>
+        <th>Hash (|key| % 7)</th>
+        <th>Chain Before</th>
+        <th>Chain After</th>
+      </tr>
+    </thead>
+    <tbody id="logBody"></tbody>
+  </table>
+
+  <footer>Designed by <b>Jashan Kumar</b> 💫 — Hashing Horizon Project (DAA)</footer>
+
+
+  <script>
+    const TABLE_SIZE = 7;
+    let table = [];
+    let keys = [];
+    let currentIndex = 0;
+    let stepCount = 0;
+
+    const hashTableDiv = document.getElementById('hashTable');
+    const keysInput = document.getElementById('keysInput');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const stepsEl = document.getElementById('steps');
+    const logBody = document.getElementById('logBody');
+    const toggleBtn = document.getElementById('themeToggle');
+
+    function resetTable() { table = new Array(TABLE_SIZE).fill(null).map(() => []); }
+
+    function drawTable(activeIndex = -1) {
+      hashTableDiv.innerHTML = '';
+      for (let i = 0; i < TABLE_SIZE; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (i === activeIndex ? ' active' : '');
+        const chainText = table[i].length ? table[i].join(' → ') : '(empty)';
+        cell.innerHTML = `<b>${i}</b><div class="chain">${chainText}</div>`;
+        hashTableDiv.appendChild(cell);
+      }
+    }
+
+    function parseInput(text) {
+      if (!text) return { ok: false, message: 'No input provided' };
+      const tokens = text.trim().split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) return { ok: false, message: 'No tokens found' };
+      const parsed = [];
+      const invalid = [];
+      for (const t of tokens) {
+        if (/^[+-]?\d+$/.test(t)) parsed.push(parseInt(t, 10));
+        else invalid.push(t);
+      }
+      if (invalid.length) return { ok: false, message: `Invalid tokens: ${invalid.join(', ')}` };
+      return { ok: true, keys: parsed };
+    }
+
+    function logStep(key, hash, before, after) {
+      stepCount++;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${stepCount}</td><td>${key}</td><td>${hash}</td><td>${before}</td><td>${after}</td>`;
+      logBody.appendChild(tr);
+      // Removed auto-scroll to prevent page movement
+    }
+
+    function showDetailedSteps(key, hash, beforeChain, afterChain) {
+      const nodeRepresentation = `<code>Node(value: ${key}, next: null)</code>`;
+      const before = beforeChain === '(empty)' ? 'empty chain' : `chain [ ${beforeChain} ]`;
+      const after = `chain [ ${afterChain} ]`;
+      const explanation = `
+1) Compute hash:
+   - Use absolute value for key: |${key}| = ${Math.abs(key)}
+   - Table size = ${TABLE_SIZE}
+   - Hash = |key| % ${TABLE_SIZE} = ${Math.abs(key)} % ${TABLE_SIZE} = ${hash}
+
+2) Inspect chain at index ${hash}:
+   - Chain before insertion: ${before}
+
+3) Create node to store key:
+   - ${nodeRepresentation}
+
+4) Insert node:
+   - Append node at end of chain.
+
+5) Result:
+   - ${after}
+`;
+      stepsEl.innerHTML = `<pre>${explanation}</pre>`;
+    }
+
+    function startSimulation() {
+      const raw = keysInput.value;
+      const res = parseInput(raw);
+      if (!res.ok) { alert(res.message); return; }
+      keys = res.keys;
+      resetTable();
+      currentIndex = 0;
+      stepCount = 0;
+      logBody.innerHTML = '';
+      nextBtn.disabled = false;
+      stepsEl.innerHTML = `Simulation started. ${keys.length} key(s) queued. Click "Next Step" to begin.`;
+      drawTable();
+    }
+
+    function nextStep() {
+      if (currentIndex >= keys.length) {
+        stepsEl.innerHTML = `<pre>All ${keys.length} key(s) inserted. Simulation complete.</pre>`;
+        nextBtn.disabled = true;
+        return;
+      }
+      const key = keys[currentIndex];
+      const hash = Math.abs(key) % TABLE_SIZE;
+      const before = table[hash].length ? table[hash].join(' → ') : '(empty)';
+      showDetailedSteps(key, hash, before, before);
+
+      setTimeout(() => {
+        table[hash].push(key);
+        const after = table[hash].join(' → ');
+        logStep(key, hash, before, after);
+        showDetailedSteps(key, hash, before, after);
+        drawTable(hash);
+        setTimeout(() => drawTable(-1), 900);
+        currentIndex++;
+        if (currentIndex >= keys.length) {
+          stepsEl.innerHTML += `\n\n✅ All keys inserted successfully!`;
+          nextBtn.disabled = true;
+        }
+      }, 300);
+    }
+
+    function resetSimulation() {
+      resetTable();
+      keys = [];
+      currentIndex = 0;
+      stepCount = 0;
+      keysInput.value = '';
+      logBody.innerHTML = '';
+      stepsEl.innerHTML = 'Simulation reset. Enter keys and click "Start Simulation".';
+      nextBtn.disabled = true;
+      drawTable();
+    }
+
+    /* THEME TOGGLE EXACTLY LIKE REFERENCE */
+    function toggleMode() {
+      document.body.classList.toggle('light-mode');
+      const isLight = document.body.classList.contains('light-mode');
+      toggleBtn.textContent = isLight ? '🌞 Light Mode' : '🌙 Dark Mode';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+
+    window.onload = () => {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light') {
+        document.body.classList.add('light-mode');
+        toggleBtn.textContent = '🌞 Light Mode';
+      }
+    };
+
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const current = window.scrollY;
+      if (current > lastScroll && current > 100) toggleBtn.classList.add('hide');
+      else toggleBtn.classList.remove('hide');
+      lastScroll = current;
+    });
+
+    startBtn.addEventListener('click', startSimulation);
+    resetBtn.addEventListener('click', resetSimulation);
+    nextBtn.addEventListener('click', nextStep);
+    keysInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (nextBtn.disabled) startSimulation();
+        else nextStep();
+      }
+    });
+
+    resetTable();
+    drawTable();
+    stepsEl.textContent = 'Ready — enter keys separated by spaces or new lines (e.g. 12 22 37).';
+  </script>
+</body>
+
+</html>

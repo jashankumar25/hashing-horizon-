@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚙️ Hashing Horizon</title>
+  <style>
+    /* 🌌 Theme Variables */
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --overlay: rgba(0, 0, 0, 0.45);
+      --text-color: #ffffff;
+      --accent: #00e0ff;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --subtext: #bdefff;
+      --button-bg: #00e0ff;
+      --button-text: #003040;
+      --shadow: rgba(0, 255, 255, 0.25);
+    }
+
+    body.light-mode {
+      --bg-gradient: linear-gradient(135deg, #f8fcff, #e3f2fd);
+      --overlay: rgba(255, 255, 255, 0.15);
+      --text-color: #002b36;
+      --accent: #0077b6;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --subtext: #004d40;
+      --button-bg: #0077b6;
+      --button-text: #ffffff;
+      --shadow: rgba(0, 119, 182, 0.25);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      transition: all 0.6s ease;
+    }
+
+    /* ✨ Overlay for readability */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    /* 🌙 Theme Toggle */
+    .mode-toggle {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--shadow);
+      transition: all 0.4s ease;
+      z-index: 100;
+    }
+
+    .mode-toggle.hide {
+      transform: translateY(-80px);
+      opacity: 0;
+    }
+
+    .mode-toggle:hover {
+      transform: scale(1.08);
+      background: var(--accent);
+    }
+
+    /* 🔷 Headings */
+    h1 {
+      font-size: 3rem;
+      color: var(--accent);
+      text-shadow: 0 0 25px var(--accent);
+      margin-top: 80px;
+    }
+
+    h2 {
+      color: var(--accent);
+    }
+
+    /* 🧠 Intro Section */
+    .intro {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 40px;
+      margin: 40px auto;
+      width: 85%;
+      box-shadow: 0 0 25px var(--shadow);
+      text-align: left;
+      backdrop-filter: blur(15px);
+    }
+
+    .intro h2 {
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    .intro p,
+    .intro ul {
+      color: var(--subtext);
+      font-size: 1.15rem;
+      line-height: 1.8;
+    }
+
+    ul {
+      margin-left: 30px;
+    }
+
+    /* 🧩 Technique Cards */
+    .technique {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 40px;
+      margin: 50px auto;
+      width: 85%;
+      box-shadow: 0 0 25px var(--shadow);
+      text-align: left;
+      backdrop-filter: blur(15px);
+      transition: 0.4s;
+    }
+
+    .technique:hover {
+      transform: scale(1.02);
+    }
+
+    .technique img {
+      width: 100%;
+      max-width: 600px;
+      border-radius: 15px;
+      display: block;
+      margin: 20px auto;
+      box-shadow: 0 0 20px var(--shadow);
+      transition: transform 0.4s ease;
+      cursor: pointer;
+    }
+
+    .technique img:hover {
+      transform: scale(1.05);
+    }
+
+    .technique p {
+      font-size: 1.1rem;
+      color: var(--subtext);
+    }
+
+    /* 🔘 Buttons */
+    .btn {
+      display: inline-block;
+      margin: 20px 10px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      text-decoration: none;
+      padding: 12px 25px;
+      border-radius: 30px;
+      font-weight: bold;
+      transition: 0.3s;
+      box-shadow: 0 0 15px var(--shadow);
+    }
+
+    .btn:hover {
+      transform: scale(1.07);
+      background: var(--accent);
+    }
+
+    footer {
+      margin: 60px 0 30px;
+      color: var(--subtext);
+      font-size: 1rem;
+    }
+
+    /* 🖼️ Lightbox Overlay */
+    #lightbox {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    #lightbox img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+      animation: zoomIn 0.3s ease;
+    }
+
+    @keyframes zoomIn {
+      from {
+        transform: scale(0.8);
+        opacity: 0.6;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <button class="mode-toggle" id="themeToggle" onclick="toggleMode()">🌙 Dark Mode</button>
+
+  <h1>⚙️ HASHING HORIZON ⚙️</h1>
+
+  <!-- 🧠 Full Intro Section -->
+  <div class="intro">
+    <h2>🔍 What is Hashing?</h2>
+    <p>
+      Hashing is a technique used to uniquely identify objects from a group of similar objects.
+      It transforms data of arbitrary size into fixed-size values using a hash function.
+      These values are used as indexes in hash tables for fast data access.
+    </p>
+
+    <h2>🧩 What is a Hash Function?</h2>
+    <p>
+      A hash function maps input data (key) to a specific index in a hash table.
+      A good hash function ensures uniform distribution to minimize collisions.
+    </p>
+
+    <h2>⚙️ Components of Hashing</h2>
+    <ul>
+      <li><b>Hash Table:</b> The storage structure that holds key–value pairs.</li>
+      <li><b>Hash Function:</b> Function that converts the key into an index.</li>
+      <li><b>Collision Resolution:</b> Methods like Chaining, Linear, and Double Hashing handle index conflicts.</li>
+    </ul>
+  </div>
+
+  <!-- 🔗 Chaining -->
+  <div class="technique">
+    <h2>🔗 Chaining (Separate Chaining)</h2>
+    <img src="Assets/Chaining1.webp" alt="Chaining Illustration">
+    <p>
+      Chaining uses a linked list at each hash index to store multiple keys mapped to the same slot.
+      It is simple and effective when there are many collisions.
+    </p>
+    <div>
+      <a href="chaining.html" class="btn">📘 Definition & Algo</a>
+      <a href="chaining_simulation.html" class="btn">🎬 Live Simulation</a>
+    </div>
+  </div>
+
+  <!-- ➕ Linear Probing -->
+  <div class="technique">
+    <h2>➕ Linear Probing</h2>
+    <img src="Assets/LINEAR.png" alt="Linear Probing Illustration">
+    <p>
+      Linear Probing is an open addressing method. If a collision occurs, it linearly searches
+      the next available slot. It’s efficient but may suffer from clustering.
+    </p>
+    <div>
+      <a href="linear.html" class="btn">📘 Definition & Algo</a>
+      <a href="linear_simulation.html" class="btn">🎬 Live Simulation</a>
+    </div>
+  </div>
+
+  <!-- 🔁 Double Hashing -->
+  <div class="technique">
+    <h2>🔁 Double Hashing</h2>
+    <img src="Assets/double.png" alt="Double Hashing Illustration">
+    <p>
+      Double Hashing uses a secondary hash function to calculate step size during collisions.
+      This technique minimizes clustering and improves efficiency.
+    </p>
+    <div>
+      <a href="double.html" class="btn">📘 Definition & Algo</a>
+      <a href="double_simulation.html" class="btn">🎬 Live Simulation</a>
+    </div>
+  </div>
+
+  <footer>Designed by <b>Jashan Kumar</b> 💫 — Hashing Horizon Project (DAA)</footer>
+
+
+  <!-- 🖼️ Lightbox Container -->
+  <div id="lightbox"><img src="" alt="Expanded View"></div>
+
+  <script>
+    // 🌗 Theme Toggle
+    const body = document.body;
+    const toggleBtn = document.getElementById('themeToggle');
+    function toggleMode() {
+      body.classList.toggle('light-mode');
+      const isLight = body.classList.contains('light-mode');
+      toggleBtn.textContent = isLight ? '🌞 Light Mode' : '🌙 Dark Mode';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+    window.onload = () => {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.textContent = '🌞 Light Mode';
+      }
+    };
+
+    // 🧭 Hide theme toggle on scroll
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const current = window.scrollY;
+      if (current > lastScroll && current > 100) {
+        toggleBtn.classList.add('hide');
+      } else {
+        toggleBtn.classList.remove('hide');
+      }
+      lastScroll = current;
+    });
+
+    // 🖼️ Lightbox Image Viewer
+    const images = document.querySelectorAll('.technique img');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = lightbox.querySelector('img');
+
+    images.forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.style.display = 'flex';
+      });
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target !== lightboxImg) {
+        lightbox.style.display = 'none';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lightbox.style.display = 'none';
+    });
+  </script>
+</body>
+
+</html>

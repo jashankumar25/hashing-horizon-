@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔁 Double Hashing Simulation | Hashing Horizon</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --overlay: rgba(0, 0, 0, 0.45);
+      --text-color: #ffffff;
+      --accent: #00e0ff;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --subtext: #bdefff;
+      --button-bg: #00e0ff;
+      --button-text: #003040;
+      --shadow: rgba(0, 255, 255, 0.25);
+    }
+
+    body.light {
+      --bg-gradient: linear-gradient(135deg, #f8fcff, #e3f2fd);
+      --overlay: rgba(255, 255, 255, 0.15);
+      --text-color: #002b36;
+      --accent: #0077b6;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --subtext: #004d40;
+      --button-bg: #0077b6;
+      --button-text: #ffffff;
+      --shadow: rgba(0, 119, 182, 0.25);
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      text-align: center;
+      padding: 30px;
+      transition: all 0.6s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    h1 {
+      color: var(--accent);
+      text-shadow: 0 0 25px var(--accent);
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    p.desc {
+      font-size: 1.05rem;
+      color: var(--subtext);
+      margin-bottom: 25px;
+    }
+
+    input {
+      padding: 10px 15px;
+      border-radius: 25px;
+      border: none;
+      margin: 8px;
+      width: 240px;
+      font-size: 1rem;
+      outline: none;
+      text-align: center;
+      background: var(--card-bg);
+      color: var(--text-color);
+      box-shadow: 0 0 10px var(--shadow);
+    }
+
+    input::placeholder {
+      color: var(--subtext);
+      opacity: 0.8;
+    }
+
+    .btn {
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 28px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 10px 8px;
+      transition: 0.3s;
+      box-shadow: 0 0 15px var(--shadow);
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      transform: scale(1.06);
+    }
+
+    .table {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cell {
+      width: 90px;
+      height: 80px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 2px solid rgba(0, 0, 0, 0.06);
+      color: var(--subtext);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      transition: all 0.25s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .cell.active {
+      background: var(--accent);
+      color: var(--button-text);
+      transform: scale(1.08);
+      box-shadow: 0 12px 30px rgba(0, 224, 255, 0.15);
+    }
+
+    .index {
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    #steps {
+      margin-top: 25px;
+      font-size: 1.1rem;
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 12px;
+      width: 80%;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 6px 20px var(--shadow);
+      color: var(--subtext);
+      text-align: left;
+      backdrop-filter: blur(10px);
+    }
+
+    table {
+      width: 85%;
+      margin: 30px auto;
+      border-collapse: collapse;
+      font-size: 1rem;
+      color: var(--subtext);
+      box-shadow: 0 6px 20px var(--shadow);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+    }
+
+    th,
+    td {
+      padding: 10px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    th {
+      background: rgba(0, 224, 255, 0.09);
+      color: var(--accent);
+    }
+
+    body.light th {
+      background: rgba(0, 119, 182, 0.09);
+    }
+
+    tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    body.light tr:nth-child(even) {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      border-radius: 25px;
+      padding: 10px 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 0 15px var(--shadow);
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.08);
+      background: var(--accent);
+    }
+
+    footer {
+      margin-top: 40px;
+      color: var(--subtext);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+
+  <h1>🔁 Double Hashing Simulation</h1>
+
+  <p class="desc">Enter <b>table size</b> and <b>keys separated by spaces</b>, then click <b>Start Simulation</b>.</p>
+
+  <input type="number" id="tableSize" placeholder="Table size (e.g. 7)">
+  <input type="text" id="keysInput" placeholder="e.g. 12 25 37 18">
+  <br>
+  <button class="btn" onclick="startSimulation()">Start Simulation</button>
+  <button class="btn" onclick="resetSimulation()">Reset</button>
+
+  <div class="table" id="hashTable"></div>
+
+  <div id="steps">Click "Start Simulation" to begin.</div>
+
+  <div>
+    <button class="btn" id="nextBtn" onclick="nextStep()" disabled>Next Step ➜</button>
+    <a href="double.html" class="btn">⬅ Back</a>
+  </div>
+
+  <table id="logTable">
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th>Key</th>
+        <th>h1 = key % tableSize</th>
+        <th>h2 = 5 - (key % 5)</th>
+        <th>Probe (i)</th>
+        <th>Index Used</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <footer>Designed by <b>Jashan Kumar</b> 💫 — Hashing Horizon Project (DAA)</footer>
+
+
+  <script>
+    let TABLE_SIZE = 7;
+    const R = 5;
+    let table = [];
+    let keys = [];
+    let currentKeyIndex = 0;
+    let currentProbe = 0;
+    let stepCount = 0;
+
+    const stepsEl = document.getElementById('steps');
+    const tableDiv = document.getElementById('hashTable');
+    const nextBtn = document.getElementById('nextBtn');
+    const logTableBody = document.querySelector('#logTable tbody');
+
+    function drawTable() {
+      tableDiv.innerHTML = '';
+      for (let i = 0; i < TABLE_SIZE; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        const indexEl = document.createElement('div');
+        indexEl.classList.add('index');
+        indexEl.textContent = i;
+        const valueEl = document.createElement('div');
+        valueEl.textContent = (table[i] === null || table[i] === undefined) ? '(empty)' : table[i];
+        cell.appendChild(indexEl);
+        cell.appendChild(valueEl);
+        tableDiv.appendChild(cell);
+      }
+    }
+
+    function logStep(key, h1, h2, probe, index, status) {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+    <td>${++stepCount}</td>
+    <td>${key}</td>
+    <td>${h1}</td>
+    <td>${h2}</td>
+    <td>${probe}</td>
+    <td>${index}</td>
+    <td>${status}</td>
+  `;
+      logTableBody.appendChild(row);
+    }
+
+    function isPrime(num) {
+      if (num < 2) return false;
+      for (let i = 2; i * i <= num; i++) {
+        if (num % i === 0) return false;
+      }
+      return true;
+    }
+
+    function startSimulation() {
+      let sizeInput = parseInt(document.getElementById('tableSize').value);
+      if (isNaN(sizeInput) || sizeInput <= 1) {
+        alert('⚠️ Please enter a valid table size greater than 1.');
+        return;
+      }
+      if (!isPrime(sizeInput)) {
+        alert('⚠️ Table size must be a prime number for double hashing to work correctly!');
+        return;
+      }
+      TABLE_SIZE = sizeInput;
+
+      let input = document.getElementById('keysInput').value.trim();
+      if (input === '') {
+        alert('Please enter some keys!');
+        return;
+      }
+
+      keys = input.split(/[\s,]+/).map(k => parseInt(k.trim())).filter(k => !isNaN(k));
+      if (keys.length === 0) {
+        alert('Please enter valid numbers!');
+        return;
+      }
+
+      table = new Array(TABLE_SIZE).fill(null);
+      currentKeyIndex = 0;
+      currentProbe = 0;
+      stepCount = 0;
+      logTableBody.innerHTML = '';
+      stepsEl.innerHTML = 'Simulation started. Click "Next Step" to proceed.';
+      drawTable();
+      nextBtn.disabled = false;
+    }
+
+    function nextStep() {
+      if (currentKeyIndex >= keys.length) {
+        stepsEl.innerHTML = '✅ All keys inserted successfully!';
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const key = keys[currentKeyIndex];
+      const h1 = key % TABLE_SIZE;
+      const h2 = R - (key % R);
+      const index = (h1 + currentProbe * h2) % TABLE_SIZE;
+      const cells = document.querySelectorAll('.cell');
+      cells.forEach(c => c.classList.remove('active'));
+      cells[index].classList.add('active');
+
+      if (table[index] === null) {
+        table[index] = key;
+        stepsEl.innerHTML = `✅ Inserted key <b>${key}</b> at index <b>${index}</b> (probe ${currentProbe}, step = ${h2}).`;
+        logStep(key, h1, h2, currentProbe, index, "Inserted");
+        currentKeyIndex++;
+        currentProbe = 0;
+      } else {
+        logStep(key, h1, h2, currentProbe, index, "Collision");
+        stepsEl.innerHTML = `⚠️ Collision! Index ${index} occupied by ${table[index]}. Next probe → (h1 + i×h2).`;
+        currentProbe++;
+
+        if (currentProbe >= TABLE_SIZE) {
+          stepsEl.innerHTML = `❌ Table is full! Cannot insert key <b>${key}</b>. Simulation stopped.`;
+          logStep(key, h1, h2, currentProbe, "-", "Table Full");
+          nextBtn.disabled = true;
+          drawTable();
+          return;
+        }
+      }
+
+      drawTable();
+      cells[index].classList.add('active');
+    }
+
+    function resetSimulation() {
+      table = new Array(TABLE_SIZE).fill(null);
+      keys = [];
+      currentKeyIndex = 0;
+      currentProbe = 0;
+      stepCount = 0;
+      logTableBody.innerHTML = '';
+      stepsEl.innerHTML = 'Simulation reset. Enter values and start again.';
+      nextBtn.disabled = true;
+      document.getElementById('keysInput').value = '';
+      drawTable();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      document.querySelector('.theme-toggle').textContent = isLight ? '🌞 Light Mode' : '🌙 Dark Mode';
+    }
+
+    drawTable();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>➕ Linear Probing | Hashing Horizon</title>
+  <style>
+    :root {
+      /* 🌑 Dark Theme */
+      --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --overlay: rgba(0, 0, 0, 0.45);
+      --text-color: #ffffff;
+      --accent: #00e0ff;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --subtext: #bdefff;
+      --button-bg: #00e0ff;
+      --button-text: #003040;
+      --shadow: rgba(0, 255, 255, 0.25);
+    }
+
+    /* 🌞 Light Theme Variables */
+    body.light-mode {
+      --bg-gradient: linear-gradient(135deg, #f8fcff, #e3f2fd);
+      --overlay: rgba(255, 255, 255, 0.15);
+      --text-color: #002b36;
+      --accent: #0077b6;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --subtext: #004d40;
+      --button-bg: #0077b6;
+      --button-text: #ffffff;
+      --shadow: rgba(0, 119, 182, 0.25);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      transition: all 0.6s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    /* 🌗 Theme Toggle Button */
+    .mode-toggle {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--shadow);
+      transition: all 0.4s ease;
+      z-index: 100;
+    }
+
+    .mode-toggle.hide {
+      transform: translateY(-80px);
+      opacity: 0;
+    }
+
+    .mode-toggle:hover {
+      transform: scale(1.08);
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: var(--accent);
+      text-shadow: 0 0 25px var(--accent);
+      margin-top: 80px;
+    }
+
+    h2 {
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 35px;
+      border-radius: 20px;
+      margin: 35px auto;
+      width: 85%;
+      box-shadow: 0 0 25px var(--shadow);
+      text-align: left;
+      backdrop-filter: blur(15px);
+      transition: 0.4s;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+    }
+
+    pre {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 15px;
+      border-radius: 10px;
+      color: #a7efff;
+      overflow-x: auto;
+    }
+
+    body.light-mode pre {
+      background: rgba(255, 255, 255, 0.8);
+      color: #002b36;
+    }
+
+    ul {
+      width: 85%;
+      margin: auto;
+      color: var(--subtext);
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    p {
+      color: var(--subtext);
+      font-size: 1.15rem;
+    }
+
+    .btn {
+      background: var(--button-bg);
+      color: var(--button-text);
+      padding: 12px 25px;
+      border-radius: 30px;
+      font-weight: bold;
+      text-decoration: none;
+      margin: 20px 10px;
+      display: inline-block;
+      transition: 0.3s;
+      box-shadow: 0 0 15px var(--shadow);
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      transform: scale(1.07);
+    }
+
+    footer {
+      margin-top: 50px;
+      color: var(--subtext);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+
+<body>
+  <button class="mode-toggle" id="themeToggle" onclick="toggleMode()">🌙 Dark Mode</button>
+
+  <h1>➕ Linear Probing</h1>
+
+  <div class="card">
+    <h2>📘 What is Linear Probing?</h2>
+    <p>
+      <b>Linear Probing</b> is a collision resolution technique used in <b>open addressing</b> hash tables.
+      When a collision occurs (two keys hash to the same index), we linearly search for the <b>next empty slot</b>.
+    </p>
+    <p>
+      The probing function is:
+    </p>
+    <pre>h(key, i) = (h(key) + i) % table_size</pre>
+    <p>
+      Here, <b>i</b> represents the probe count (0, 1, 2, ...).
+      This continues until an empty position is found.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>🧠 Deep Dive Explanation</h2>
+    <p>
+      Think of a <b>parking lot</b> 🅿️ with slots numbered 0 to N−1.
+      Each car (key) is assigned a slot using a formula (hash function).
+      If its slot is already occupied, it moves linearly to the next free one.
+      This predictable sequence of searching for a slot is called <b>Linear Probing</b>.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>🧮 Algorithm (Insertion, Search & Deletion)</h2>
+    <pre>
+🔹 INSERT(key):
+    1. Compute index = key % table_size
+    2. If slot[index] empty → place key
+    3. Else → index = (index + 1) % table_size
+       Repeat until empty slot found
+
+🔹 SEARCH(key):
+    1. Compute index = key % table_size
+    2. If slot[index] == key → found
+    3. Else → move linearly until key found or empty slot encountered
+
+🔹 DELETE(key):
+    1. Search for key using same probing sequence
+    2. If found → mark slot as “DELETED”
+       (to avoid breaking future searches)
+    </pre>
+  </div>
+
+  <div class="card">
+    <h2>📊 Example</h2>
+    <p>
+      Suppose we have a hash table of size <b>7</b> and keys: <b>50, 700, 76, 85, 92, 73, 101</b>.
+    </p>
+    <pre>
+Hash(key) = key % 7
+
+Key  → Index
+50   → 1
+700  → 0
+76   → 6
+85   → 1 (collision → 2)
+92   → 1 (collision → 3)
+73   → 3 (collision → 4)
+101  → 3 (collision → 5)
+
+Final Table:
+0 → 700
+1 → 50
+2 → 85
+3 → 92
+4 → 73
+5 → 101
+6 → 76
+    </pre>
+  </div>
+
+  <div class="card">
+    <h2>⏱️ Time Complexity</h2>
+    <pre>
+Best Case:     O(1)
+Average Case:  O(1)
+Worst Case:    O(n)  (due to clustering)
+    </pre>
+    <p>
+      Linear probing suffers from <b>primary clustering</b>,
+      but remains simple and efficient for moderately loaded tables.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>✅ Advantages</h2>
+    <ul>
+      <li>Simple and fast to implement</li>
+      <li>Sequential memory access improves cache performance</li>
+      <li>No extra space needed for linked lists</li>
+    </ul>
+
+    <h2>❌ Disadvantages</h2>
+    <ul>
+      <li>Leads to clustering (long runs of filled slots)</li>
+      <li>Performance drops as table fills up</li>
+      <li>Deletion handling requires care</li>
+    </ul>
+  </div>
+
+  <a href="linear_simulation.html" class="btn">▶ Try Simulation</a>
+  <a href="index.html" class="btn">⬅ Back to Main Page</a>
+
+  <footer>Designed by <b>Jashan Kumar</b> 💫 — Hashing Horizon Project (DAA)</footer>
+
+
+  <script>
+    const body = document.body;
+    const toggleBtn = document.getElementById('themeToggle');
+
+    function toggleMode() {
+      body.classList.toggle('light-mode');
+      const isLight = body.classList.contains('light-mode');
+      toggleBtn.textContent = isLight ? '🌞 Light Mode' : '🌙 Dark Mode';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+
+    window.onload = () => {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.textContent = '🌞 Light Mode';
+      }
+    };
+
+    // Hide toggle on scroll
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const current = window.scrollY;
+      if (current > lastScroll && current > 100) {
+        toggleBtn.classList.add('hide');
+      } else {
+        toggleBtn.classList.remove('hide');
+      }
+      lastScroll = current;
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔗 Chaining | Hashing Horizon</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --overlay: rgba(0, 0, 0, 0.45);
+      --text-color: #ffffff;
+      --accent: #00e0ff;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --subtext: #bdefff;
+      --button-bg: #00e0ff;
+      --button-text: #003040;
+      --shadow: rgba(0, 255, 255, 0.25);
+    }
+
+    body.light-mode {
+      --bg-gradient: linear-gradient(135deg, #f8fcff, #e3f2fd);
+      --overlay: rgba(255, 255, 255, 0.15);
+      --text-color: #002b36;
+      --accent: #0077b6;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --subtext: #004d40;
+      --button-bg: #0077b6;
+      --button-text: #ffffff;
+      --shadow: rgba(0, 119, 182, 0.25);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      transition: all 0.6s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    .mode-toggle {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--shadow);
+      transition: all 0.4s ease;
+      z-index: 100;
+    }
+
+    .mode-toggle.hide {
+      transform: translateY(-80px);
+      opacity: 0;
+    }
+
+    .mode-toggle:hover {
+      transform: scale(1.08);
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: var(--accent);
+      text-shadow: 0 0 25px var(--accent);
+      margin-top: 80px;
+    }
+
+    h2 {
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 35px;
+      border-radius: 20px;
+      margin: 35px auto;
+      width: 85%;
+      box-shadow: 0 0 25px var(--shadow);
+      text-align: left;
+      backdrop-filter: blur(15px);
+      transition: 0.4s;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+    }
+
+    pre {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 15px;
+      border-radius: 10px;
+      color: #a7efff;
+      overflow-x: auto;
+    }
+
+    body.light-mode pre {
+      background: rgba(255, 255, 255, 0.8);
+      color: #002b36;
+    }
+
+    ul {
+      width: 85%;
+      margin: auto;
+      color: var(--subtext);
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    p {
+      color: var(--subtext);
+      font-size: 1.15rem;
+    }
+
+    .btn {
+      background: var(--button-bg);
+      color: var(--button-text);
+      padding: 12px 25px;
+      border-radius: 30px;
+      font-weight: bold;
+      text-decoration: none;
+      margin: 20px 10px;
+      display: inline-block;
+      transition: 0.3s;
+      box-shadow: 0 0 15px var(--shadow);
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      transform: scale(1.07);
+    }
+
+    footer {
+      margin-top: 50px;
+      color: var(--subtext);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+
+<body>
+  <button class="mode-toggle" id="themeToggle" onclick="toggleMode()">🌙 Dark Mode</button>
+
+  <h1>🔗 Chaining (Separate Chaining)</h1>
+
+  <div class="card">
+    <h2>📘 Definition</h2>
+    <p>
+      <b>Chaining</b> is a collision resolution technique where each index of the hash table contains a
+      <b>linked list</b> (or chain) of elements that hash to the same index.
+      When multiple keys produce the same hash, they are stored together in that index’s list.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>🧮 Algorithm (Insertion, Search & Deletion)</h2>
+    <pre>
+🔹 INSERT(key):
+    1. Compute index = key % table_size
+    2. If list at hash_table[index] is empty → create new linked list
+    3. Append key to the list at hash_table[index]
+
+🔹 SEARCH(key):
+    1. Compute index = key % table_size
+    2. Traverse the linked list at hash_table[index]
+    3. If key found → return true
+       else → return false
+
+🔹 DELETE(key):
+    1. Compute index = key % table_size
+    2. Search for key in linked list at hash_table[index]
+    3. If found → remove node from list
+       else → print “Key not found”
+    </pre>
+    <p>
+      Each operation (insert, search, delete) requires traversing only one chain —
+      making it efficient when the load factor is small.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Example</h2>
+    <p>
+      Suppose we have a hash table of size <b>7</b> and the following keys: <b>50, 700, 76, 85, 92, 73, 101</b>.
+    </p>
+    <pre>
+Hash(key) = key % 7
+
+Key   → Index
+50    → 1
+700   → 0
+76    → 6
+85    → 1
+92    → 1
+73    → 3
+101   → 3
+
+Final Table:
+Index 0 → [700]
+Index 1 → [50 → 85 → 92]
+Index 3 → [73 → 101]
+Index 6 → [76]
+    </pre>
+    <p>
+      The keys <b>50, 85, 92</b> collide but are linked together at index 1 — forming a chain.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>🧩 Time Complexity Analysis</h2>
+    <p>
+      Let:
+    <ul>
+      <li><b>n</b> = number of keys inserted</li>
+      <li><b>m</b> = number of slots in hash table</li>
+      <li><b>α (alpha)</b> = Load Factor = n / m</li>
+    </ul>
+    </p>
+
+    <pre>
+Best Case (no collisions):     O(1)
+Average Case:                  O(1 + α)
+Worst Case (all collide):      O(n)
+    </pre>
+
+    <p>
+      In the <b>average case</b>, each chain has length ≈ α.
+      So for <b>insert, search, or delete</b>, the expected time ≈ O(1 + α).
+      When α remains small (say < 1), operations are almost constant-time. </p>
+  </div>
+
+  <div class="card">
+    <h2>🌍 Real-Life Example</h2>
+    <p>
+      Imagine guests arriving at the same hotel room number due to a booking overlap.
+      Instead of finding new rooms, they queue up in the same room one behind the other.
+      This represents <b>chaining</b> — multiple elements sharing one index using linked lists.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>✅ Advantages</h2>
+    <ul>
+      <li>Simple and effective for dynamic datasets</li>
+      <li>No clustering problem like in open addressing</li>
+      <li>Efficient even if load factor > 1</li>
+      <li>Deletion is straightforward (just remove from list)</li>
+    </ul>
+
+    <h2>❌ Disadvantages</h2>
+    <ul>
+      <li>Extra memory used for pointers</li>
+      <li>Worse cache performance compared to open addressing</li>
+      <li>May degrade if hash function distributes poorly</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📘 Key Observations</h2>
+    <ul>
+      <li>Chaining performs best when chains are short and evenly distributed.</li>
+      <li>Choosing a <b>good hash function</b> is crucial to avoid long chains.</li>
+      <li>Performance remains stable even when the table becomes 70–80% full.</li>
+    </ul>
+  </div>
+
+  <a href="chaining_simulation.html" class="btn">▶ Go to Simulation</a>
+  <a href="index.html" class="btn">⬅ Back to Main Page</a>
+
+  <footer>Designed by <b>Jashan Kumar</b> 💫 — Hashing Horizon Project (DAA)</footer>
+
+
+  <script>
+    const body = document.body;
+    const toggleBtn = document.getElementById('themeToggle');
+
+    function toggleMode() {
+      body.classList.toggle('light-mode');
+      const isLight = body.classList.contains('light-mode');
+      toggleBtn.textContent = isLight ? '🌞 Light Mode' : '🌙 Dark Mode';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+
+    window.onload = () => {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light') {
+        body.classList.add('light-mode');
+        toggleBtn.textContent = '🌞 Light Mode';
+      }
+    };
+
+    // Hide toggle on scroll
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const current = window.scrollY;
+      if (current > lastScroll && current > 100) {
+        toggleBtn.classList.add('hide');
+      } else {
+        toggleBtn.classList.remove('hide');
+      }
+      lastScroll = current;
+    });
+  </script>
+</body>
+
+</html>
